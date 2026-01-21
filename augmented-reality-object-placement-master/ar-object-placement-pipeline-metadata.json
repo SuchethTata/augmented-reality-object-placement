@@ -1,0 +1,149 @@
+{
+  "model_card": {
+    "model_name": "Augmented Reality Object Placement Pipeline",
+    "description": "A multi-model pipeline combining YOLOv8 for initial object detection, MaskFormer for instance segmentation, and DETR for detection refinement. Designed for augmented reality applications requiring precise object placement.",
+    "model_type": "Object Detection & Instance Segmentation",
+    "architecture": "YOLOv8 + MaskFormer (Swin) + DETR (ResNet-50)",
+    "pretrained_on": "COCO Dataset",
+    "license": ["AGPL-3.0 (YOLOv8)", "Apache-2.0 (MaskFormer, DETR)"],
+    "framework": ["PyTorch", "Ultralytics", "Transformers"],
+    "developers": ["Ultralytics", "Facebook Research"],
+    "source_repositories": [
+      "https://github.com/ultralytics/ultralytics",
+      "https://huggingface.co/facebook/maskformer-swin-base-coco",
+      "https://huggingface.co/facebook/detr-resnet-50"
+    ],
+
+    "intended_use": {
+      "primary_use_case": "Augmented Reality and Object Placement",
+      "domains": ["AR/VR", "Interactive Systems", "Scene Understanding"],
+      "input_format": {
+        "type": "image",
+        "description": "RGB image inputs for object detection and segmentation"
+      },
+      "output_format": {
+        "type": "bounding boxes and masks",
+        "description": "Objects with labels, bounding boxes, and segmentation masks"
+      }
+    },
+
+    "pipeline_components": {
+      "YOLOv8n": {
+        "base_model": "YOLOv8 Nano",
+        "input_size": 640,
+        "classes": 80,
+        "confidence_threshold": 0.5
+      },
+      "MaskFormer": {
+        "base_model": "Swin-Base Transformer",
+        "feature_size": 256,
+        "classes": 133,
+        "mask_feature_size": 256
+      },
+      "DETR": {
+        "base_model": "ResNet-50",
+        "num_queries": 100,
+        "classes": 91,
+        "confidence_threshold": 0.5
+      }
+    },
+
+    "supported_tasks": {
+      "yolov8": "Object Detection",
+      "maskformer": "Instance Segmentation",
+      "detr": "Object Detection Refinement"
+    },
+
+    "files_included": [
+      { "file_name": "yolov8n.pt", "purpose": "YOLOv8 model weights" },
+      { "file_name": "config.json (MaskFormer)", "purpose": "MaskFormer configuration" },
+      { "file_name": "pytorch_model.bin (MaskFormer)", "purpose": "MaskFormer weights" },
+      { "file_name": "config.json (DETR)", "purpose": "DETR configuration" },
+      { "file_name": "pytorch_model.bin (DETR)", "purpose": "DETR weights" }
+    ],
+
+    "usage_example": {
+      "language": "python",
+      "code": "from ultralytics import YOLO\nfrom transformers import MaskFormerForInstanceSegmentation, DetrForObjectDetection\n\n# Load models\nyolo = YOLO('yolov8n.pt')\nmaskformer = MaskFormerForInstanceSegmentation.from_pretrained('facebook/maskformer-swin-base-coco')\ndetr = DetrForObjectDetection.from_pretrained('facebook/detr-resnet-50')\n\n# Process image\nresults = process_image(image_path, {'yolo': yolo, 'mask_model': maskformer, 'detr_model': detr})"
+    },
+
+    "performance": {
+      "yolov8": {
+        "coco_map_50": "37.3",
+        "speed": "6.1ms inference (RTX 3090)"
+      },
+      "maskformer": {
+        "coco_map": "46.5",
+        "pq": "49.8"
+      },
+      "detr": {
+        "coco_map": "42.0",
+        "speed": "28ms inference (RTX 3090)"
+      }
+    },
+
+    "evaluation": {
+      "examples": [
+        {
+          "stage": "YOLO Detection",
+          "input": "RGB Image",
+          "output": "Bounding boxes with class labels"
+        },
+        {
+          "stage": "MaskFormer",
+          "input": "YOLO-detected regions",
+          "output": "Pixel-precise segmentation masks"
+        },
+        {
+          "stage": "DETR",
+          "input": "Full image",
+          "output": "Refined object detections"
+        }
+      ]
+    },
+
+    "applications": [
+      "Augmented Reality",
+      "Object Placement",
+      "Scene Understanding",
+      "Interactive Applications"
+    ],
+
+    "references": {
+      "yolov8": "https://github.com/ultralytics/ultralytics",
+      "maskformer_paper": "https://arxiv.org/abs/2107.06278",
+      "detr_paper": "https://arxiv.org/abs/2005.12872",
+      "coco_dataset": "https://cocodataset.org"
+    },
+
+    "licenses": [
+      {
+        "component": "YOLOv8",
+        "license": "AGPL-3.0",
+        "url": "https://www.gnu.org/licenses/agpl-3.0.en.html"
+      },
+      {
+        "component": "MaskFormer",
+        "license": "Apache-2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0"
+      },
+      {
+        "component": "DETR",
+        "license": "Apache-2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+
+    "system_requirements": {
+      "minimum_ram": "8GB",
+      "python_version": "3.8+",
+      "dependencies": [
+        "torch>=1.10.0",
+        "ultralytics>=8.0.0",
+        "transformers>=4.25.0"
+      ]
+    },
+
+    "last_updated": "2025-05-14"
+  }
+}
